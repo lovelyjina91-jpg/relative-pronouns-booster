@@ -40,6 +40,10 @@
   input.ans{width:100%;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);
     border-radius:12px;outline:none;background:#fbfdff;}
   input.ans:focus{border-color:var(--accent);}
+  input.ans.err{border-color:var(--bad);background:#fdeeeb;animation:shake .3s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .warn{color:var(--bad);font-size:13px;font-weight:700;margin-top:8px;display:none;}
+  .warn.show{display:block;}
   .row{display:flex;gap:10px;margin-top:16px;}
   .btn{flex:1;border:none;border-radius:13px;padding:13px;font-size:16px;font-weight:800;
     cursor:pointer;transition:.15s;}
@@ -75,14 +79,14 @@
 <body>
 <div class="wrap">
   <div class="title">🎯 관계대명사 보충 퀴즈</div>
-  <div class="sub">약점 집중! 수일치 &amp; who·which·that 구분 · 10문항</div>
+  <div class="sub">약점 집중! 수일치 · who·which·that · 콤마 뒤 that 금지 · 13문항</div>
   <div class="card" id="card"></div>
   <div class="foot">지나티처 영어 · 풀고 결과를 카톡으로 보내주세요 😊</div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-/* ---------- 문제 데이터 (수일치 + who/which/that 집중) ---------- */
+/* ---------- 문제 데이터 ---------- */
 var QUIZ = [
  {t:"mc", topic:"수일치(단수)",
   q:'I have a friend who <span class="blank">(   )</span> in Busan.',
@@ -142,7 +146,30 @@ var QUIZ = [
   q:'동사를 알맞은 형태로 쓰세요.<br>I know a man who <span class="blank">(   )</span> three dogs. <span style="font-size:14px;color:#7a7066">(have)</span>',
   hint:"선행사 a man은 단수! 3인칭 단수 현재형으로.",
   accept:["has"], a:"has",
-  exp:"선행사 a man(단수)에 일치하므로 have가 아니라 has로 써요."}
+  exp:"선행사 a man(단수)에 일치하므로 have가 아니라 has로 써요."},
+
+ {t:"mc", topic:"콤마 뒤 that 금지",
+  q:'My uncle, <span class="blank">(   )</span> lives in Seoul, is a doctor.<br><span style="font-size:14px;color:#7a7066">(콤마 주의! that은 쓸 수 없어요)</span>',
+  hint:"콤마(,) 뒤 계속적 용법이에요. 선행사는 사람!",
+  opts:["that","who","which","whose"], a:1,
+  exp:"콤마(,) 뒤 계속적 용법에는 관계대명사 that을 쓸 수 없어요. 선행사가 사람이므로 who를 써요."},
+
+ {t:"mc", topic:"콤마 뒤 that 금지",
+  q:'다음 중 어법상 <b>틀린</b> 문장을 고르세요.',
+  hint:"콤마(,) 뒤에 that이 온 문장을 찾으세요!",
+  opts:[
+    "The boy who is singing is my brother.",
+    "I have a dog that is very cute.",
+    "Sora, that is my classmate, is very kind.",
+    "This is the book which I bought."],
+  a:2,
+  exp:"콤마 뒤(계속적 용법)에는 that을 쓸 수 없어요. ③은 'Sora, who is my classmate, ...'처럼 who로 고쳐야 맞아요."},
+
+ {t:"sa", topic:"콤마 뒤 that 금지",
+  q:'콤마(,) 뒤 계속적 용법에서는 관계대명사 <span class="blank">(   )</span> 을(를) 쓸 수 없어요. <span style="font-size:14px;color:#7a7066">(한 단어, 영어로)</span>',
+  hint:"who·which는 되지만 이것만은 안 돼요!",
+  accept:["that"], a:"that",
+  exp:"콤마(,) 뒤에는 that을 쓸 수 없고 who/which를 써요. (that은 계속적 용법 불가)"}
 ];
 
 /* ---------- 상태 ---------- */
@@ -161,7 +188,7 @@ function renderStart(){
     '<div class="center">'+
       '<div style="font-size:40px">🎯</div>'+
       '<h2 style="margin:6px 0 2px;color:#1f5a9a">약점 보충 퀴즈</h2>'+
-      '<p><b>삼육중 2학년 반정욱</b> 학생!<br>지난번 틀린 <b>수일치</b>와 <b>who·which·that</b> 구분만 모았어요.<br>이번엔 다 맞혀보자! 💪 · 총 <b>10문항</b></p>'+
+      '<p><b>삼육중 2학년 반정욱</b> 학생!<br><b>수일치</b> · <b>who·which·that</b> · <b>콤마 뒤 that 금지</b>까지!<br>이번엔 다 맞혀보자! 💪 · 총 <b>13문항</b></p>'+
       '<input class="ans" id="nameInput" placeholder="이름을 입력하세요" value="반정욱" style="margin:14px 0 4px" maxlength="20">'+
       '<div class="row"><button class="btn primary" id="startBtn">시작하기 ▶</button></div>'+
       '<div class="kbd">팁&nbsp; 객관식은 <b>1</b>~<b>4</b> 숫자키, 정답 제출은 <b>Enter</b> 키로!</div>'+
@@ -197,7 +224,8 @@ function renderQ(){
     body+='</div>';
   }else{
     var v=answers[idx]||"";
-    body+='<input class="ans" id="saInput" placeholder="정답을 입력하세요" value="'+v.replace(/"/g,'&quot;')+'" autocomplete="off">';
+    body+='<input class="ans" id="saInput" placeholder="정답을 입력하세요" value="'+v.replace(/"/g,'&quot;')+'" autocomplete="off" autocapitalize="off" autocorrect="off">';
+    body+='<div class="warn" id="warn">⚠️ 답을 입력한 뒤 다시 눌러주세요!</div>';
   }
   body+='<div class="row">';
   if(idx>0) body+='<button class="btn ghost" id="prevBtn">← 이전</button>';
@@ -215,7 +243,8 @@ function renderQ(){
   }else{
     var si=document.getElementById('saInput'); si.focus();
     var len=si.value.length; si.setSelectionRange(len,len);
-    si.addEventListener('input',function(){answers[idx]=si.value;});
+    si.addEventListener('input',function(){answers[idx]=si.value;
+      si.classList.remove('err'); var w=document.getElementById('warn'); if(w) w.classList.remove('show');});
   }
   var nb=document.getElementById('nextBtn'); nb.onclick=next;
   var pb=document.getElementById('prevBtn'); if(pb) pb.onclick=function(){idx--;renderQ();};
@@ -223,8 +252,10 @@ function renderQ(){
 
 function next(){
   var Q=QUIZ[idx];
-  if(Q.t==='sa'){var si=document.getElementById('saInput'); answers[idx]=si.value.trim();}
+  if(Q.t==='sa'){var si=document.getElementById('saInput'); if(si) answers[idx]=si.value.trim();}
   if(answers[idx]===null||answers[idx]===""||answers[idx]===undefined){
+    if(Q.t==='sa'){var si2=document.getElementById('saInput'); if(si2){si2.classList.add('err');si2.focus();}
+      var w=document.getElementById('warn'); if(w) w.classList.add('show');}
     showToast("답을 선택하거나 입력해 주세요!"); return;
   }
   if(idx===QUIZ.length-1){renderResult();}
