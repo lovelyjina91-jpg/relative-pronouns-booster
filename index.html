@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>관계대명사 보충 — 수일치 & who/which/that</title>
+<style>
+  :root{
+    --bg:#fff7ec; --card:#ffffff; --ink:#2b2b2b; --sub:#7a7066;
+    --line:#e7ddca; --accent:#3b82c4; --accent2:#6ea8e0;
+    --good:#2e9e6b; --bad:#e0533d; --pick:#d8ebfb;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:linear-gradient(180deg,#eef5fd,#f5f9fe);color:var(--ink);
+    font-family:"Apple SD Gothic Neo","Malgun Gothic",-apple-system,sans-serif;
+    line-height:1.6;-webkit-text-size-adjust:100%;}
+  .wrap{max-width:640px;margin:0 auto;padding:18px 16px 60px;}
+  .title{text-align:center;margin:10px 0 4px;font-size:22px;font-weight:800;color:#1f5a9a;}
+  .sub{text-align:center;color:var(--sub);font-size:14px;margin-bottom:18px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:22px 20px;box-shadow:0 6px 18px rgba(90,140,180,.12);}
+  .bar{height:9px;background:#e3edf7;border-radius:99px;overflow:hidden;margin-bottom:16px;}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));
+    border-radius:99px;transition:width .3s;}
+  .qmeta{font-size:13px;color:var(--accent);font-weight:700;margin-bottom:6px;}
+  .qtype{display:inline-block;font-size:11px;background:var(--pick);color:#1f5a9a;
+    padding:2px 9px;border-radius:99px;margin-left:6px;font-weight:700;vertical-align:middle;}
+  .qtext{font-size:18px;font-weight:700;margin:4px 0 16px;}
+  .qtext .blank{color:var(--accent);font-weight:800;letter-spacing:1px;}
+  .hint{font-size:13px;color:var(--sub);background:#eef5fd;border-radius:10px;
+    padding:8px 12px;margin-bottom:14px;}
+  .opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);
+    background:#fbfdff;border-radius:12px;padding:11px 14px;margin-bottom:9px;cursor:pointer;
+    transition:.12s;font-size:16px;}
+  .opt:hover{border-color:var(--accent2);}
+  .opt.sel{border-color:var(--accent);background:var(--pick);}
+  .opt .num{flex:none;width:24px;height:24px;border-radius:7px;background:#e3edf7;color:#1f5a9a;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;}
+  .opt.sel .num{background:var(--accent);color:#fff;}
+  input.ans{width:100%;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);
+    border-radius:12px;outline:none;background:#fbfdff;}
+  input.ans:focus{border-color:var(--accent);}
+  .row{display:flex;gap:10px;margin-top:16px;}
+  .btn{flex:1;border:none;border-radius:13px;padding:13px;font-size:16px;font-weight:800;
+    cursor:pointer;transition:.15s;}
+  .btn.primary{background:var(--accent);color:#fff;}
+  .btn.primary:hover{background:#2f6ca8;}
+  .btn.ghost{background:#e3edf7;color:#386390;flex:none;padding:13px 18px;}
+  .kbd{font-size:12px;color:var(--sub);text-align:center;margin-top:12px;}
+  .kbd b{background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:#1f5a9a;}
+  .center{text-align:center;}
+  .center p{color:var(--sub);}
+  .score{font-size:46px;font-weight:900;color:var(--accent);text-align:center;margin:4px 0;}
+  .score small{font-size:18px;color:var(--sub);font-weight:700;}
+  .grade{text-align:center;font-size:17px;font-weight:800;margin-bottom:8px;}
+  .rev{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:11px 0;}
+  .rev.ok{border-left:5px solid var(--good);}
+  .rev.no{border-left:5px solid var(--bad);}
+  .rev .tag{font-size:12px;font-weight:800;}
+  .rev.ok .tag{color:var(--good);}
+  .rev.no .tag{color:var(--bad);}
+  .rev .q{font-weight:700;margin:6px 0;}
+  .rev .line{font-size:14px;margin:3px 0;}
+  .rev .mine{color:var(--bad);}
+  .rev .corr{color:var(--good);font-weight:700;}
+  .rev .exp{font-size:14px;color:#48535e;background:#eef5fd;border-radius:9px;padding:9px 12px;margin-top:8px;}
+  .end{text-align:center;font-size:20px;font-weight:800;color:#1f5a9a;margin:22px 0 6px;}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#2a3640;color:#fff;padding:11px 20px;border-radius:99px;font-size:14px;
+    opacity:0;transition:.25s;pointer-events:none;font-weight:600;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .foot{text-align:center;color:var(--sub);font-size:12px;margin-top:18px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title">🎯 관계대명사 보충 퀴즈</div>
+  <div class="sub">약점 집중! 수일치 &amp; who·which·that 구분 · 10문항</div>
+  <div class="card" id="card"></div>
+  <div class="foot">지나티처 영어 · 풀고 결과를 카톡으로 보내주세요 😊</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- 문제 데이터 (수일치 + who/which/that 집중) ---------- */
+var QUIZ = [
+ {t:"mc", topic:"수일치(단수)",
+  q:'I have a friend who <span class="blank">(   )</span> in Busan.',
+  hint:"선행사 a friend는 단수예요. 동사도 단수로!",
+  opts:["live","lives","are","were"], a:1,
+  exp:"주격 관계대명사 뒤 동사는 선행사에 일치. a friend(단수, 3인칭) → lives."},
+
+ {t:"mc", topic:"수일치(복수)",
+  q:'I have many friends who <span class="blank">(   )</span> in Busan.',
+  hint:"선행사 friends는 복수! 동사 형태를 보세요.",
+  opts:["lives","live","is","was"], a:1,
+  exp:"선행사 friends(복수)에 일치하므로 동사는 live. lives는 단수형이라 틀려요."},
+
+ {t:"mc", topic:"수일치(단수)",
+  q:'This is the cat which <span class="blank">(   )</span> blue eyes.',
+  hint:"선행사 the cat은 단수예요.",
+  opts:["have","has","are","were"], a:1,
+  exp:"선행사 the cat(단수)에 일치 → has. have는 복수/1·2인칭에 써요."},
+
+ {t:"mc", topic:"수일치(복수)",
+  q:'Look at the birds which <span class="blank">(   )</span> high in the sky.',
+  hint:"선행사 the birds는 복수!",
+  opts:["flies","fly","is flying","has"], a:1,
+  exp:"선행사 the birds(복수)에 일치 → fly. flies는 단수형이에요."},
+
+ {t:"mc", topic:"동물 → which",
+  q:'I saw a dog <span class="blank">(   )</span> was barking loudly.',
+  hint:"선행사가 '동물'일 때 주격 관계대명사는?",
+  opts:["who","which","whose","whom"], a:1,
+  exp:"동물 선행사 a dog의 주격은 which(또는 that). who는 사람에만 써요."},
+
+ {t:"mc", topic:"사람 → who",
+  q:'The doctor <span class="blank">(   )</span> helped me was very kind.',
+  hint:"선행사가 '사람'이고 주어 역할이에요.",
+  opts:["who","which","what","whose"], a:0,
+  exp:"사람 선행사 the doctor의 주격은 who(또는 that). which는 사물·동물에 써요."},
+
+ {t:"mc", topic:"사람+동물 → that",
+  q:'The girl and her cat <span class="blank">(   )</span> live next door are cute.',
+  hint:"사람(girl) + 동물(cat)이 함께 선행사예요. 이럴 땐?",
+  opts:["who","which","that","whose"], a:2,
+  exp:"사람과 동물(사물)이 섞인 선행사에는 who/which를 못 쓰고 that을 써요."},
+
+ {t:"mc", topic:"사물 → which",
+  q:'This is the phone <span class="blank">(   )</span> takes great photos.',
+  hint:"선행사가 '사물(phone)'이에요.",
+  opts:["who","whom","which","whose"], a:2,
+  exp:"사물 선행사 the phone의 주격은 which(또는 that). who/whom은 사람에만 써요."},
+
+ {t:"sa", topic:"동물 → which",
+  q:'She has a rabbit <span class="blank">(   )</span> has very long ears.',
+  hint:"동물 선행사의 주격 관계대명사를 한 단어로 쓰세요.",
+  accept:["which","that"], a:"which",
+  exp:"동물 선행사 a rabbit의 주격은 which(또는 that)예요."},
+
+ {t:"sa", topic:"수일치(단수)",
+  q:'동사를 알맞은 형태로 쓰세요.<br>I know a man who <span class="blank">(   )</span> three dogs. <span style="font-size:14px;color:#7a7066">(have)</span>',
+  hint:"선행사 a man은 단수! 3인칭 단수 현재형으로.",
+  accept:["has"], a:"has",
+  exp:"선행사 a man(단수)에 일치하므로 have가 아니라 has로 써요."}
+];
+
+/* ---------- 상태 ---------- */
+var idx=0, started=false, done=false;
+var answers=new Array(QUIZ.length).fill(null);
+var card=document.getElementById('card');
+var toast=document.getElementById('toast');
+var studentName="";
+
+function showToast(msg){toast.textContent=msg;toast.classList.add('show');
+  setTimeout(function(){toast.classList.remove('show');},1700);}
+
+/* ---------- 시작 화면 ---------- */
+function renderStart(){
+  card.innerHTML=
+    '<div class="center">'+
+      '<div style="font-size:40px">🎯</div>'+
+      '<h2 style="margin:6px 0 2px;color:#1f5a9a">약점 보충 퀴즈</h2>'+
+      '<p><b>삼육중 2학년 반정욱</b> 학생!<br>지난번 틀린 <b>수일치</b>와 <b>who·which·that</b> 구분만 모았어요.<br>이번엔 다 맞혀보자! 💪 · 총 <b>10문항</b></p>'+
+      '<input class="ans" id="nameInput" placeholder="이름을 입력하세요" value="반정욱" style="margin:14px 0 4px" maxlength="20">'+
+      '<div class="row"><button class="btn primary" id="startBtn">시작하기 ▶</button></div>'+
+      '<div class="kbd">팁&nbsp; 객관식은 <b>1</b>~<b>4</b> 숫자키, 정답 제출은 <b>Enter</b> 키로!</div>'+
+    '</div>';
+  var ni=document.getElementById('nameInput');
+  ni.focus();
+  document.getElementById('startBtn').onclick=start;
+  ni.addEventListener('keydown',function(e){if(e.key==='Enter')start();});
+}
+function start(){
+  var ni=document.getElementById('nameInput');
+  studentName=(ni&&ni.value.trim())||"학생";
+  started=true; idx=0; renderQ();
+}
+
+/* ---------- 문제 화면 ---------- */
+function renderQ(){
+  var Q=QUIZ[idx];
+  var pct=Math.round((idx)/QUIZ.length*100);
+  var body=
+    '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="qmeta">Q'+(idx+1)+' / '+QUIZ.length+
+      ' <span class="qtype">'+(Q.t==='mc'?'객관식':'주관식')+'</span>'+
+      ' <span class="qtype">'+Q.topic+'</span></div>'+
+    '<div class="qtext">'+Q.q+'</div>'+
+    '<div class="hint">💡 '+Q.hint+'</div>';
+  if(Q.t==='mc'){
+    body+='<div id="opts">';
+    Q.opts.forEach(function(o,i){
+      var sel=answers[idx]===i?'sel':'';
+      body+='<div class="opt '+sel+'" data-i="'+i+'"><span class="num">'+(i+1)+'</span><span>'+o+'</span></div>';
+    });
+    body+='</div>';
+  }else{
+    var v=answers[idx]||"";
+    body+='<input class="ans" id="saInput" placeholder="정답을 입력하세요" value="'+v.replace(/"/g,'&quot;')+'" autocomplete="off">';
+  }
+  body+='<div class="row">';
+  if(idx>0) body+='<button class="btn ghost" id="prevBtn">← 이전</button>';
+  body+='<button class="btn primary" id="nextBtn">'+(idx===QUIZ.length-1?'제출하고 결과 보기 🎉':'다음 →')+'</button></div>';
+  body+='<div class="kbd">'+(Q.t==='mc'?'<b>1</b>~<b>'+Q.opts.length+'</b> 숫자키로 선택, ':'')+'<b>Enter</b> 키로 '+(idx===QUIZ.length-1?'제출':'다음')+'</div>';
+  card.innerHTML=body;
+
+  if(Q.t==='mc'){
+    var els=card.querySelectorAll('.opt');
+    els.forEach(function(el){
+      el.onclick=function(){answers[idx]=+el.dataset.i;
+        card.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel');});
+        el.classList.add('sel');};
+    });
+  }else{
+    var si=document.getElementById('saInput'); si.focus();
+    var len=si.value.length; si.setSelectionRange(len,len);
+    si.addEventListener('input',function(){answers[idx]=si.value;});
+  }
+  var nb=document.getElementById('nextBtn'); nb.onclick=next;
+  var pb=document.getElementById('prevBtn'); if(pb) pb.onclick=function(){idx--;renderQ();};
+}
+
+function next(){
+  var Q=QUIZ[idx];
+  if(Q.t==='sa'){var si=document.getElementById('saInput'); answers[idx]=si.value.trim();}
+  if(answers[idx]===null||answers[idx]===""||answers[idx]===undefined){
+    showToast("답을 선택하거나 입력해 주세요!"); return;
+  }
+  if(idx===QUIZ.length-1){renderResult();}
+  else{idx++; renderQ();}
+}
+
+/* ---------- 채점 ---------- */
+function isCorrect(i){
+  var Q=QUIZ[i], ans=answers[i];
+  if(Q.t==='mc') return ans===Q.a;
+  if(ans==null) return false;
+  var norm=function(s){return s.toLowerCase().replace(/\s+/g,' ').replace(/[.。]/g,'').trim();};
+  return Q.accept.map(norm).indexOf(norm(ans))>=0;
+}
+function myAnswerText(i){
+  var Q=QUIZ[i], ans=answers[i];
+  if(ans==null||ans==="") return "(무응답)";
+  return Q.t==='mc'? (ans+1)+". "+Q.opts[ans] : ans;
+}
+function correctText(i){
+  var Q=QUIZ[i];
+  return Q.t==='mc'? (Q.a+1)+". "+Q.opts[Q.a] : Q.a;
+}
+
+/* ---------- 결과 화면 ---------- */
+function renderResult(){
+  done=true;
+  var correct=0; QUIZ.forEach(function(q,i){if(isCorrect(i))correct++;});
+  var total=QUIZ.length;
+  var wrong=[]; QUIZ.forEach(function(q,i){if(!isCorrect(i))wrong.push(i);});
+  var grade,emoji;
+  var r=correct/total;
+  if(r===1){grade="완벽해요! 약점 정복! 만점!";emoji="🏆";}
+  else if(r>=0.8){grade="훨씬 좋아졌어요!";emoji="🌟";}
+  else if(r>=0.6){grade="좋아요, 조금만 더!";emoji="👍";}
+  else{grade="한 번 더 복습해요. 화이팅!";emoji="💪";}
+
+  var html=
+    '<div class="bar"><i style="width:100%"></i></div>'+
+    '<div class="center">'+
+      '<div style="font-size:38px">'+emoji+'</div>'+
+      '<div class="score">'+correct+'<small> / '+total+'</small></div>'+
+      '<div class="grade">'+studentName+' 학생 — '+grade+'</div>'+
+    '</div>'+
+    '<h3 style="margin:18px 0 6px;color:#1f5a9a">📝 문제별 해설</h3>';
+
+  QUIZ.forEach(function(q,i){
+    var ok=isCorrect(i);
+    html+='<div class="rev '+(ok?'ok':'no')+'">'+
+      '<div class="tag">'+(ok?'✅ 정답':'❌ 오답')+' · Q'+(i+1)+' ('+q.topic+')</div>'+
+      '<div class="q">'+q.q+'</div>'+
+      '<div class="line mine">내 답: '+myAnswerText(i)+'</div>'+
+      (ok?'':'<div class="line corr">정답: '+correctText(i)+'</div>')+
+      '<div class="exp">📖 '+q.exp+'</div>'+
+    '</div>';
+  });
+
+  html+=
+    '<div class="row" style="flex-direction:column;gap:10px">'+
+      '<button class="btn primary" id="copyBtn">📋 지나티처에게 결과 보내기 (메시지 복사)</button>'+
+      '<button class="btn ghost" id="retryBtn" style="flex:1;padding:13px">🔁 다시 풀기</button>'+
+    '</div>'+
+    '<div class="kbd">복사 후 카카오톡 지나티처에게 붙여넣기 하면 돼요!</div>'+
+    '<div class="end">수고했습니당 ~~~ ㅎㅎㅎ</div>';
+  card.innerHTML=html;
+  window.scrollTo(0,0);
+
+  document.getElementById('copyBtn').onclick=function(){copyResult(correct,total,wrong);};
+  document.getElementById('retryBtn').onclick=function(){answers=new Array(QUIZ.length).fill(null);idx=0;done=false;renderStart();};
+}
+
+/* ---------- 카톡 메시지 복사 ---------- */
+function copyResult(correct,total,wrong){
+  var today=new Date();
+  var ds=today.getFullYear()+'.'+(today.getMonth()+1)+'.'+today.getDate();
+  var msg='[관계대명사 보충 퀴즈 결과]\n';
+  msg+='👩‍🏫 지나티처님께\n';
+  msg+='학교/학년: 삼육중 2학년\n';
+  msg+='이름: '+studentName+'\n날짜: '+ds+'\n';
+  msg+='점수: '+correct+' / '+total+'\n';
+  if(wrong.length===0){ msg+='\n🎉 전부 맞았어요! 약점 정복 완료!\n'; }
+  else{
+    msg+='\n틀린 문제('+wrong.length+'개):\n';
+    wrong.forEach(function(i){
+      msg+='· Q'+(i+1)+' ('+QUIZ[i].topic+') — 내 답: '+myAnswerText(i)+' / 정답: '+correctText(i)+'\n';
+    });
+  }
+  msg+='\n수고했습니당 ~~~ ㅎㅎㅎ';
+
+  var fallback=function(){ var ta=document.createElement('textarea');
+    ta.value=msg; document.body.appendChild(ta); ta.select();
+    try{document.execCommand('copy');showToast("메시지가 복사됐어요! 카톡에 붙여넣기 하세요 ✨");}
+    catch(e){showToast("복사 실패 — 길게 눌러 복사해 주세요");}
+    document.body.removeChild(ta);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(msg).then(
+      function(){showToast("메시지가 복사됐어요! 카톡에 붙여넣기 하세요 ✨");}, fallback);
+  }else fallback();
+}
+
+/* ---------- 전역 키 입력 ---------- */
+document.addEventListener('keydown',function(e){
+  if(!started||done) return;
+  var Q=QUIZ[idx];
+  if(Q.t==='mc' && /^[1-9]$/.test(e.key)){
+    var n=+e.key-1;
+    if(n<Q.opts.length){
+      answers[idx]=n;
+      card.querySelectorAll('.opt').forEach(function(o){o.classList.toggle('sel',+o.dataset.i===n);});
+    }
+  }
+  if(e.key==='Enter'){
+    e.preventDefault();
+    next();
+  }
+});
+
+renderStart();
+</script>
+</body>
+</html>
